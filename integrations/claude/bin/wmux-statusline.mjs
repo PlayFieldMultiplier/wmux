@@ -106,6 +106,17 @@ function main() {
 
   const parts = [];
 
+  // Instance number for THIS session only. The banner formatter writes
+  // ~/.wmux/instance-cache/<session_id>.json; reading it by session id means
+  // each pane shows its own number, never a machine-wide one. No cache = nothing rendered.
+  const sid = (typeof input?.session_id === 'string' && input.session_id) || process.env.CLAUDE_CODE_SESSION_ID || '';
+  if (/^[A-Za-z0-9-]{8,64}$/.test(sid)) {
+    try {
+      const cached = JSON.parse(readFileSync(join(home, '.wmux', 'instance-cache', `${sid}.json`), 'utf8'));
+      if (Number.isInteger(cached?.instanceNumber)) parts.push(`🤖${cached.instanceNumber}`);
+    } catch { /* no cache for this session yet */ }
+  }
+
   // Model label: `Opus 4.8 (xhigh)` — the model and the effort it runs at, and
   // deliberately nothing else. The context-window SIZE is not rendered: it is a
   // property of the account's model selection that rarely differs pane to pane,
